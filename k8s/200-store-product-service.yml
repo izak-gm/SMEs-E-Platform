@@ -16,7 +16,7 @@ spec:
       containers:
         - name: products-service
           image: localhost:5000/products-service:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8012
           env:
@@ -60,6 +60,27 @@ spec:
                 configMapKeyRef:
                   name: microservice-config
                   key: KAFKA_IP4_ADDRESS
+            # MinIO (product images). The python Minio client wants "host:port".
+            - name: MINIO_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: microservice-config
+                  key: MINIO_ENDPOINT
+            - name: MINIO_BUCKET
+              valueFrom:
+                configMapKeyRef:
+                  name: microservice-config
+                  key: MINIO_BUCKET
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secrets
+                  key: MINIO_ROOT_USER
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secrets
+                  key: MINIO_ROOT_PASSWORD
             # jwt algorithm
             - name: JWT_ALGORITHM
               valueFrom:
@@ -69,10 +90,10 @@ spec:
           resources:
             requests:
               memory: "256Mi"
-              cpu: "100"
+              cpu: "100m"
             limits:
               memory: "512Mi"
-              cpu: "200"
+              cpu: "200m"
 
 ---
 apiVersion: v1

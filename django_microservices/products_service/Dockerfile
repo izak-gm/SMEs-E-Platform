@@ -1,32 +1,35 @@
-# Building layer
+# Build from the project root so the shared requirements.txt and the
+# django_microservices.common package are inside the build context:
+#   docker build -f django_microservices/products_service/Dockerfile -t <image> .
 FROM python:3.11-slim
-# set environment variables
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV DJANGO_SETTINGS_MODULE=products_services.settings
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    DJANGO_SETTINGS_MODULE=products_service.settings
 
 WORKDIR /app
-# install dependencies
-RUN apt-get update && apt-get install -y \
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
-# Copy requirements.txt from parent directory
-COPY ../requirements.txt .
-# Install dependencies
-RUN pip install --no-cache-dir -r requirements.txt \
-    gunicorn psycopg2-binary
 
-# Copy application
-COPY . .
-# create non-root user
+# Shared requirements for all Django services
+COPY django_microservices/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+# Keep the django_microservices package layout so
+# "from django_microservices.common..." imports keep working
+COPY django_microservices/__init__.py /app/django_microservices/__init__.py
+COPY django_microservices/common /app/django_microservices/common
+COPY django_microservices/products_service /app/django_microservices/products_service
+
+WORKDIR /app/django_microservices/products_service
+
 RUN useradd -m -s /bin/bash django && chown -R django:django /app
 USER django
 
-# expose port here or in K3s
-EXPOSE 8090
-# HealthCheck
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-  CMD curl -f http://localhost:8090/actuator/health || exit 1
+EXPOSE 8012
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8090", "products_services.wsgi:application"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8012", "products_service.wsgi:application"]

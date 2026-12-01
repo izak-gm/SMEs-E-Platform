@@ -38,7 +38,7 @@ data:
   # PostgreSQL Host (changes in K8s)
   DB_HOST: "postgres-service"  # Changed from localhost to K8s service name
   DB_PORT: "5432"
-  DB_USER: "postgres"
+  DB_USER: "izak"  # POSTGRES_USER of the host postgres_container
 
   # Database Names
   DB_NAME_AUTH: "auth"
@@ -50,11 +50,11 @@ data:
   # Hosts
   SERVICES_HOST: "microservices"  # K8s namespace
   DEFAULT_HOST: "0.0.0.0"
-  KAFKA_IP4_ADDRESS: kafka:9092 # TODO: kafka on the container on this repo. Make it the same network for all
+  KAFKA_IP4_ADDRESS: kafka:9092 # Kafka Service from k8s/04-kafka.yml
 
   # MinIO Configuration
   MINIO_PORT: "9000"
-  MINIO_ENDPOINT: "minio-service"  # Changed to K8s service name
+  MINIO_ENDPOINT: "minio-service:9000"  # host:port, as the python Minio client expects
   MINIO_BUCKET: "bizhub"
 
   # JWT Algorithm

@@ -32,6 +32,13 @@ print_success "$(pwd)"
 # Deploy secrets
 kubectl apply -f k8s/secrets.yml
 
+# Postgres runs on the host (Docker); this Service points pods at it
+kubectl apply -f k8s/postgres-service.yml
+
+# Kafka and MinIO run inside k3s (MinIO needs the minio-secrets Secret)
+kubectl apply -f k8s/04-kafka.yml
+kubectl apply -f k8s/05-minio.yml
+
 # Deploy Config Server
 print_success "Deploying Config Server..."
 kubectl apply -f k8s/01-config-server.yml
@@ -47,7 +54,7 @@ print_success "Config Server is ready!"
 #  curl -s http://localhost:8888/actuator/health
 
 # Deploy discovery-server, gateway-service
-kubectl apply -f k8s/02-discovery-server.yml
+# kubectl apply -f k8s/02-discovery-server.yml   # Eureka not used on k3s
 kubectl apply -f k8s/03-gateway-service.yml
 
 
@@ -71,7 +78,7 @@ kubectl apply -f k8s/102-notification-service.yml
 print_success ""
 print_success " Deployment Status:"
 kubectl get pods -n microservices -l app=config-server
-kubectl get pods -n microservices -l app=discovery-server
+# kubectl get pods -n microservices -l app=discovery-server
 kubectl get pods -n microservices -l app=gateway-service
 kubectl get pods -n microservices -l app=products-service
 kubectl get pods -n microservices -l app=orders-service

@@ -1,0 +1,40 @@
+# Gateway config for k3s/Kubernetes (served when the gateway runs with profile "k8s").
+# Overrides gateway-service.yml: routes go straight to Kubernetes Services
+# (DNS name + port) instead of Eureka "lb://" lookups, so no discovery-server is needed.
+# Local development without the k8s profile keeps using gateway-service.yml + Eureka.
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+
+      routes:
+        - id: auth-service
+          uri: http://auth-service:8090
+          predicates:
+            - Path=/v1/api/auth/**
+
+        - id: products-service
+          uri: http://products-service:8012
+          predicates:
+            - Path=/v1/api/bizhub/**
+
+        - id: orders-service
+          uri: http://orders-service:8011
+          predicates:
+            - Path=/v1/api/bizhub-orderline/**
+
+        - id: payment-service
+          uri: http://payment-service:8013
+          predicates:
+            - Path=/v1/api/payment/**
+
+        - id: notification-service
+          uri: http://notification-service:8014
+          predicates:
+            - Path=/v1/api/notification/**
+
+eureka:
+  client:
+    enabled: false

@@ -17,7 +17,7 @@ spec:
       containers:
         - name: auth-service
           image: localhost:5000/auth-service:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8090
           env:

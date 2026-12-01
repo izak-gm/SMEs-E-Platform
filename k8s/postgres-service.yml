@@ -1,0 +1,35 @@
+# Postgres runs as a Docker container on the host (postgres_container, published on 0.0.0.0:5432),
+# not inside k3s. This Service has no selector; the EndpointSlice below points it at the host,
+# so pods can keep using DB_HOST=postgres-service:5432.
+#
+# 172.17.0.1 is the docker0 bridge address on the host. It stays the same when the Wi-Fi IP
+# changes. If Docker's bridge ever gets a different address, check it with:
+#   ip -4 addr show docker0
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: microservices
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+      protocol: TCP
+
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: postgres-service-host
+  namespace: microservices
+  labels:
+    kubernetes.io/service-name: postgres-service # links this slice to the Service above
+addressType: IPv4
+ports:
+  - name: postgres
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses:
+      - "172.17.0.1"

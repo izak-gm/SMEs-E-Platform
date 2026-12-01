@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: discovery-server
-          image: localhost:5000/dicovery-server:latest
+          image: localhost:5000/discovery-server:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8761

@@ -16,7 +16,7 @@ spec:
       containers:
         - name: payment-service
           image: localhost:5000/payment-server:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8013
           env:
@@ -72,10 +72,10 @@ spec:
           resources:
             requests:
               memory: "256Mi"
-              cpu: "100"
+              cpu: "100m"
             limits:
               memory: "512Mi"
-              cpu: "200"
+              cpu: "200m"
 ---
 apiVersion: v1
 kind: Service

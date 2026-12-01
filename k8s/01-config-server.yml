@@ -16,7 +16,7 @@ spec:
       containers:
         - name: config-server
           image: localhost:5000/config-server:latest # Remember the building of images local registry
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8888
           env:

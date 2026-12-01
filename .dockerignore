@@ -1,0 +1,12 @@
+# Only used by the Django builds (they use the project root as build context)
+.git
+.idea
+services
+k8s
+structure_exports
+**/__pycache__
+**/*.pyc
+**/.env
+**/venv
+**/.venv
+**/.pytest_cache

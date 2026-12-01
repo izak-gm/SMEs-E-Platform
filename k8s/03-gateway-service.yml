@@ -16,17 +16,31 @@ spec:
     spec:
       containers:
         - name: gateway-service
-          image: localhost:5000/gateway-service:latest
-          imagePullPolicy: Always
+          image: localhost:5000/gateway-server:latest
+          imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8222
+          env:
+            # Loads gateway-service-k8s.yml from the config server (k8s routes, no Eureka)
+            - name: SPRING_PROFILES_ACTIVE
+              value: "k8s"
+            # Reach the config server through its Kubernetes Service, not localhost
+            - name: SPRING_CONFIG_IMPORT
+              value: "optional:configserver:http://config-server:8888"
+            - name: GATEWAY_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: microservice-config
+                  key: GATEWAY_PORT
+            - name: EUREKA_CLIENT_ENABLED
+              value: "false"
           resources:
             requests:
               memory: "256Mi"
-              cpu: "100"
+              cpu: "100m" # millicores ("100" would mean 100 whole CPUs)
             limits:
               memory: "512Mi"
-              cpu: "200"
+              cpu: "200m"
 
 ---
 # Service
