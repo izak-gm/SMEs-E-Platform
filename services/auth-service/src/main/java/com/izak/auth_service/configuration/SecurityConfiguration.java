@@ -15,12 +15,20 @@ import org.springframework.web.cors.CorsConfigurationSource;
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfiguration {
+  // Public sign-up is only for buyers and sellers. Admin accounts are created by a
+  // signed-in SUPER_ADMIN (see SUPER_ADMIN_ONLY_URL); the first SUPER_ADMIN comes from
+  // AdminBootstrap at startup.
   private static final String[] WHITE_LIST_URL = {
       "/v1/api/auth/register",
-      "/v1/api/auth/register/**",
+      "/v1/api/auth/register/seller",
       "/v1/api/auth/login",
+      "/error", // lets real errors (e.g. 409/500) reach the client instead of becoming 403
       "/swagger-ui/**",
       "/v3/api-docs/**"
+  };
+
+  private static final String[] SUPER_ADMIN_ONLY_URL = {
+      "/v1/api/auth/register/admin"
   };
 
   private static final String[] WHITE_LIST_USER_URL = {
@@ -49,6 +57,7 @@ public class SecurityConfiguration {
         .cors(cors -> cors.configurationSource(corsConfigurationSource)) //  use external config
         .csrf(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(auth -> auth
+            .requestMatchers(SUPER_ADMIN_ONLY_URL).hasRole("SUPER_ADMIN")
             .requestMatchers(WHITE_LIST_URL).permitAll()
             .requestMatchers(WHITE_LIST_SELLER_URL).hasRole("SELLER")
             .requestMatchers(WHITE_LIST_USER_URL).hasRole("USER")

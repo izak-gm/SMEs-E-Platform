@@ -34,17 +34,23 @@ public class User extends Auditable implements UserDetails {
   private LocalDate dob;
   private String password;
 
-  @OneToOne(cascade = CascadeType.ALL)
-  @JoinColumn(name = "address_id", referencedColumnName = "id")
+  // Inverse side: the foreign key lives in address.user_id (owned by Address.user)
+  @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
   private Address address;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "auth")
   private Auth auth;
 
+  // @Builder.Default: without it, User.builder() ignores these initializers and sets false,
+  // which creates disabled/locked accounts that can never log in.
+  @Builder.Default
   private boolean isEnabled = true;
+  @Builder.Default
   private boolean isAccountNonLocked = true;
+  @Builder.Default
   private boolean isCredentialsNonExpired = true;
+  @Builder.Default
   private boolean isAccountNonExpired = true;
 
   @Override

@@ -25,8 +25,8 @@ spec:
             - name: SPRING_PROFILES_ACTIVE
               value: "k8s"
             # Reach the config server through its Kubernetes Service, not localhost
-            - name: SPRING_CONFIG_IMPORT
-              value: "optional:configserver:http://config-server:8888"
+            - name: CONFIG_SERVER_URL # used by spring.config.import in application.yml
+              value: "http://config-server:8888"
             - name: GATEWAY_PORT
               valueFrom:
                 configMapKeyRef:

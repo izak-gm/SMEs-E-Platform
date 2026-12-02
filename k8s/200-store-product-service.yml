@@ -19,6 +19,10 @@ spec:
           imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8012
+          # JWT_SECRET, Django SECRET_KEYs and service-to-service tokens
+          envFrom:
+            - secretRef:
+                name: service-secrets
           env:
             - name: PRODUCTS_PORT
               valueFrom:

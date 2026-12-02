@@ -19,12 +19,16 @@ spec:
           imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8011
+          # JWT_SECRET, Django SECRET_KEYs and service-to-service tokens
+          envFrom:
+            - secretRef:
+                name: service-secrets
           env:
-            - name: ORDER_PORT
+            - name: ORDERS_PORT
               valueFrom:
                 configMapKeyRef:
                   name: microservice-config
-                  key: ORDER_PORT
+                  key: ORDERS_PORT
             # database-config
             # Database password (from secret)
             - name: DB_HOST

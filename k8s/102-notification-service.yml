@@ -19,7 +19,20 @@ spec:
           imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8014
+          # JWT_SECRET, Django SECRET_KEYs and service-to-service tokens
+          envFrom:
+            - secretRef:
+                name: service-secrets
           env:
+            # Reach the config server through its Kubernetes Service, not localhost
+            - name: CONFIG_SERVER_URL # used by spring.config.import in application.yml
+              value: "http://config-server:8888"
+            # Feign clients call other services through the gateway
+            - name: GATEWAY_URL
+              value: "http://gateway-service:8222"
+            # Eureka is not deployed on k3s
+            - name: EUREKA_CLIENT_ENABLED
+              value: "false"
             - name: NOTIFICATION_PORT
               valueFrom:
                 configMapKeyRef:

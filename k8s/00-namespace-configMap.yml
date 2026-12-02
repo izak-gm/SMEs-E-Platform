@@ -12,9 +12,9 @@ metadata:
 # TODO: Resource Quota
 spec:
   hard:
-    requests.cpu: "2"
-    requests.memory: 4Gi
-    limits.cpu: "4"
+    requests.cpu: "3"
+    requests.memory: 5Gi
+    limits.cpu: "6"   # headroom so rolling updates can start a new pod next to the old one
     limits.memory: 8Gi
 
 

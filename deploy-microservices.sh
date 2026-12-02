@@ -29,8 +29,39 @@ print_success "Deploying SMEs-platform microservice"
 kubectl create namespace microservices --dry-run=client -o yaml | kubectl apply -f k8s/00-namespace-configMap.yml
 
 print_success "$(pwd)"
-# Deploy secrets
-kubectl apply -f k8s/secrets.yml
+# Deploy secrets: k8s/secrets.yml is optional (it is gitignored). Secrets can also be
+# created directly with `kubectl create secret ...`.
+if [ -f k8s/secrets.yml ]; then
+  kubectl apply -f k8s/secrets.yml
+fi
+
+# Stop early if a secret the pods need is missing, instead of pods failing with
+# CreateContainerConfigError later.
+REQUIRED_SECRETS=(
+  "postgres-config|DB_PASSWORD|<izak-postgres-password>"
+  "app-secrets|DB_PASSWORD|<izak-postgres-password>"
+  "auth-secrets|AUTH_SECRET_KEY|<your-jwt-secret>"
+  "minio-secrets|MINIO_ROOT_USER|minioadmin"
+  "service-secrets|JWT_SECRET|<same value as AUTH_SECRET_KEY>"
+)
+missing=0
+for entry in "${REQUIRED_SECRETS[@]}"; do
+  IFS='|' read -r secret key example <<< "$entry"
+  if ! kubectl get secret "$secret" -n microservices >/dev/null 2>&1; then
+    print_error "Missing secret '$secret' (key $key). Create it with:"
+    if [ "$secret" = "minio-secrets" ]; then
+      echo "  kubectl create secret generic minio-secrets -n microservices --from-literal=MINIO_ROOT_USER=minioadmin --from-literal=MINIO_ROOT_PASSWORD=\"\$(openssl rand -base64 24)\""
+    else
+      echo "  kubectl create secret generic $secret -n microservices --from-literal=$key='$example'"
+    fi
+    missing=1
+  fi
+done
+if [ "$missing" -eq 1 ]; then
+  print_error "Create the missing secrets above, then run this script again."
+  exit 1
+fi
+print_success "All required secrets exist"
 
 # Postgres runs on the host (Docker); this Service points pods at it
 kubectl apply -f k8s/postgres-service.yml
@@ -74,6 +105,9 @@ kubectl apply -f k8s/201-order-service.yml
 kubectl apply -f k8s/101-payment-service.yml
 kubectl apply -f k8s/102-notification-service.yml
 
+# Expose the gateway on port 80 through Traefik (http://localhost/v1/api/...)
+kubectl apply -f k8s/06-ingress.yml
+
 # Show status
 print_success ""
 print_success " Deployment Status:"
@@ -89,6 +123,7 @@ kubectl get pods -n microservices -l app=notification-service
 
 print_success ""
 print_success "Access Services:"
+print_success "  API (via Traefik): http://localhost/v1/api/   e.g. POST http://localhost/v1/api/auth/login"
 print_success "  Config Server: kubectl port-forward -n microservices svc/config-server 8888:8888"
 print_success "  Auth Server:   kubectl port-forward -n microservices svc/auth-service 8090:8090"
 print_success ""

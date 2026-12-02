@@ -62,7 +62,8 @@ logging:
 
 services:
   gateway:
-    url: http://localhost:${GATEWAY_PORT}
+    # k3s sets GATEWAY_URL=http://gateway-service:8222; locally it falls back to localhost
+    url: ${GATEWAY_URL:http://localhost:${GATEWAY_PORT}}
 
 feign:
   client:

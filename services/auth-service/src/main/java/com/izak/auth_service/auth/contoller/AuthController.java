@@ -27,13 +27,13 @@ public class AuthController {
   }
 
   @PostMapping("register/admin")
-  public ResponseEntity<AuthResponse> registerSeller(@RequestBody @Valid RegisterRequest registerRequest) {
-    return ResponseEntity.ok(authService.registerSeller(registerRequest));
+  public ResponseEntity<AuthResponse> registerAdmin(@RequestBody @Valid RegisterRequest registerRequest) {
+    return ResponseEntity.ok(authService.registerAdmin(registerRequest));
   }
 
   @PostMapping("register/seller")
-  public ResponseEntity<AuthResponse> registerAdmin(@RequestBody @Valid RegisterRequest registerRequest) {
-    return ResponseEntity.ok(authService.registerAdmin(registerRequest));
+  public ResponseEntity<AuthResponse> registerSeller(@RequestBody @Valid RegisterRequest registerRequest) {
+    return ResponseEntity.ok(authService.registerSeller(registerRequest));
   }
 
   @PostMapping("login")

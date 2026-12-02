@@ -24,7 +24,10 @@ public class Address {
   )
   private Integer id;
 
-  @OneToOne(mappedBy = "address", cascade = CascadeType.ALL)
+  // Address owns the link: address.user_id -> _user.id (see V2__create_address_table.sql).
+  // No cascade here, so deleting an address never deletes its user.
+  @OneToOne
+  @JoinColumn(name = "user_id", referencedColumnName = "id", unique = true)
   private User user;
   private String town;
   private String city;

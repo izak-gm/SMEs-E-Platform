@@ -5,7 +5,7 @@ metadata:
   namespace: microservices
 
 spec:
-  replicas: 2
+  replicas: 1 # 1 copy is enough on a local k3s; raise for production
   selector:
     matchLabels:
       app: auth-service
@@ -20,7 +20,22 @@ spec:
           imagePullPolicy: IfNotPresent # image is imported with import-images-k3s.sh
           ports:
             - containerPort: 8090
+          # JWT_SECRET, Django SECRET_KEYs and service-to-service tokens
+          envFrom:
+            - secretRef:
+                name: service-secrets
+            # BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD: creates the first SUPER_ADMIN
+            # once (AdminBootstrap). Optional, so auth still starts without it.
+            - secretRef:
+                name: bootstrap-admin
+                optional: true
           env:
+            # Reach the config server through its Kubernetes Service, not localhost
+            - name: CONFIG_SERVER_URL # used by spring.config.import in application.yml
+              value: "http://config-server:8888"
+            # Eureka is not deployed on k3s
+            - name: EUREKA_CLIENT_ENABLED
+              value: "false"
             #server port
             - name: AUTH_PORT
               valueFrom:
@@ -54,7 +69,7 @@ spec:
                   key: DB_PASSWORD
             # Build database URL
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:postgresql://$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+              value: "jdbc:postgresql://$(DB_HOST):$(DB_PORT)/$(DB_NAME_AUTH)"
             - name: SPRING_DATASOURCE_USERNAME
               value: $(DB_USER)
             - name: SPRING_DATASOURCE_PASSWORD

@@ -4,7 +4,7 @@ metadata:
   name: payment-service
   namespace: microservices
 spec:
-  replicas: 2
+  replicas: 1 # 1 copy is enough on a local k3s; raise for production
   selector:
     matchLabels:
       app: payment-service
@@ -20,6 +20,12 @@ spec:
           ports:
             - containerPort: 8013
           env:
+            # Reach the config server through its Kubernetes Service, not localhost
+            - name: CONFIG_SERVER_URL # used by spring.config.import in application.yml
+              value: "http://config-server:8888"
+            # Eureka is not deployed on k3s
+            - name: EUREKA_CLIENT_ENABLED
+              value: "false"
             - name: PAYMENT_PORT
               valueFrom:
                 configMapKeyRef:
